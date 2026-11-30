@@ -28,7 +28,7 @@
   function card(p) {
     return '<article class="pcard">' +
       '<button type="button" class="pcard__link" data-open="' + p.id + '" aria-label="Подробнее: ' + esc(p.name) + '"></button>' +
-      '<div class="pcard__img"><img src="assets/img/products/' + p.img + '-sm.webp" alt="' + esc(p.name) + '" loading="lazy" width="480" height="480"></div>' +
+      '<div class="pcard__img">' + (p.isNew ? '<span class="pbadge">Новинка</span>' : '') + '<img src="assets/img/products/' + p.img + '-sm.webp" alt="' + esc(p.name) + '" loading="lazy" width="480" height="480"></div>' +
       '<div class="pcard__body">' +
         '<span class="pcard__brand">' + esc(catName[p.cat]) + '</span>' +
         '<h3 class="pcard__name">' + esc(p.name) + '</h3>' +
@@ -75,7 +75,7 @@
     lastFocus = document.activeElement;
     mBody.innerHTML =
       '<div class="pmodal__img"><img src="assets/img/products/' + p.img + '.webp" alt="' + esc(p.name) + '"></div>' +
-      '<div class="pmodal__info">' +
+      '<div class="pmodal__info">' + (p.isNew ? '<span class="pbadge pbadge--inline">Новинка</span>' : '') +
         '<span class="pcard__brand">' + esc(catName[p.cat]) + '</span>' +
         '<h2 class="pmodal__name" id="pmodal-title">' + esc(p.name) + '</h2>' +
         (p.desc ? '<p class="pmodal__desc">' + esc(p.desc) + '</p>' : '<p class="pmodal__desc">Состав и комплектацию набора уточнит менеджер — подберём под ваш объект и объёмы.</p>') +
