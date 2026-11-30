@@ -736,3 +736,65 @@ html.modal-open { overflow: hidden; }
   .pmodal__name { font-size: 19px; }
   .pmodal__actions .btn { flex: 1; }
 }
+
+/* =========================================================
+   ПЛАВАЮЩАЯ КНОПКА «ПОДОБРАТЬ РЕШЕНИЕ»
+   ========================================================= */
+.fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 70;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+  opacity: 0; transform: translateY(16px); pointer-events: none;
+  transition: opacity .35s var(--ease), transform .35s var(--ease);
+}
+.fab.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.fab__btn {
+  position: relative; display: inline-flex; align-items: center; gap: 10px;
+  height: 56px; padding: 0 24px 0 8px; border-radius: 999px;
+  background: var(--orange); color: #fff; font-weight: 500; font-size: 15px;
+  box-shadow: 0 12px 30px rgba(228, 111, 46, .42);
+  transition: background .25s, transform .25s var(--ease);
+}
+.fab__btn:hover { background: var(--orange-hover); transform: translateY(-2px); }
+.fab__btn::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--orange);
+  animation: fabPulse 2.4s ease-out infinite; pointer-events: none;
+}
+.fab.is-open .fab__btn::before { animation: none; opacity: 0; }
+@keyframes fabPulse { 0% { opacity: .7; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.18, 1.35); } }
+.fab__btn-ico { position: relative; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; }
+.fab__btn-ico svg { position: absolute; width: 22px; height: 22px; transition: opacity .2s, transform .3s var(--ease); }
+.fab__btn-ico .i-close { opacity: 0; transform: rotate(-90deg); }
+.fab.is-open .i-open { opacity: 0; transform: rotate(90deg); }
+.fab.is-open .i-close { opacity: 1; transform: none; }
+
+.fab__menu {
+  width: 300px; background: #fff; border-radius: 20px; padding: 14px; box-shadow: var(--shadow-lg);
+  border: 1px solid var(--line); transform-origin: bottom right; animation: fabIn .3s var(--ease);
+}
+.fab__menu[hidden] { display: none; }
+@keyframes fabIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.fab__title { font-size: 13px; color: var(--muted); padding: 2px 6px 10px; }
+.fab__menu ul { display: grid; gap: 4px; }
+.fab__item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; transition: background .2s; }
+.fab__item:hover, .fab__item:focus-visible { background: var(--sky-2); }
+.fab__item > span:last-child { display: flex; flex-direction: column; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.fab__item b { font-size: 15px; font-weight: 500; color: var(--navy); }
+.fab__ico { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.fab__ico svg { width: 20px; height: 20px; }
+.fab__ico--phone { background: #22A565; }
+.fab__ico--tg { background: #27A6E5; }
+.fab__ico--max { background: linear-gradient(135deg, #4C6BFF, #9B3DF2); }
+.fab__ico--form { background: var(--orange); }
+
+/* cookie-плашка и кнопка не перекрывают друг друга */
+.cookie:not([hidden]) ~ .fab { bottom: 24px; }
+@media (min-width: 761px) { .cookie { left: 16px; right: auto; } }
+@media (max-width: 760px) {
+  .fab { right: 16px; bottom: 16px; }
+  .fab__btn { height: 56px; width: 56px; padding: 0; justify-content: center; }
+  .fab__btn-ico { background: none; }
+  .fab__label { display: none; }
+  .fab__menu { width: min(320px, calc(100vw - 32px)); }
+  .cookie:not([hidden]) ~ .fab { bottom: 150px; }
+}
+@media (prefers-reduced-motion: reduce) { .fab__btn::before { animation: none; } }
