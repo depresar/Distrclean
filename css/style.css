@@ -798,3 +798,52 @@ html.modal-open { overflow: hidden; }
   .cookie:not([hidden]) ~ .fab { bottom: 150px; }
 }
 @media (prefers-reduced-motion: reduce) { .fab__btn::before { animation: none; } }
+
+/* =========================================================
+   НОВОСТИ
+   ========================================================= */
+.btn--max { background: linear-gradient(135deg, #4C6BFF, #9B3DF2); color: #fff; box-shadow: 0 8px 22px rgba(110, 80, 240, .3); }
+.btn--max:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.news { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ncard { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; transition: box-shadow .3s, transform .3s var(--ease); }
+.ncard:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+.ncard__link { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.ncard__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #0E1A2E; }
+.ncard__media img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transition: transform .6s var(--ease); }
+.ncard:hover .ncard__media img { transform: scale(1.04); }
+.ncard__play { position: absolute; inset: 0; margin: auto; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(228,111,46,.92); box-shadow: 0 10px 26px rgba(0,0,0,.25); transition: transform .3s var(--ease); }
+.ncard__play svg { width: 26px; height: 26px; margin-left: 3px; }
+.ncard:hover .ncard__play { transform: scale(1.08); }
+.ncard__tag { position: absolute; left: 12px; top: 12px; height: 26px; padding: 0 11px; border-radius: 999px; display: inline-flex; align-items: center; background: rgba(255,255,255,.92); color: var(--blue-deep); font-size: 11.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.ncard__tag--inline { position: static; align-self: flex-start; background: var(--sky); }
+.ncard__body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }
+.ncard__title { font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--navy); }
+.ncard__text { font-size: 14px; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ncard__more { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--orange); }
+.ncard__more svg { width: 18px; height: 18px; transition: transform .25s var(--ease); }
+.ncard:hover .ncard__more svg { transform: translateX(4px); }
+
+.nmodal { position: fixed; inset: 0; z-index: 90; background: rgba(6, 14, 30, .7); display: grid; place-items: center; padding: 20px 16px; }
+.nmodal[hidden] { display: none; }
+.nmodal__box { position: relative; width: 100%; max-width: 1000px; max-height: calc(100vh - 40px); background: #fff; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); animation: fadeUp .35s var(--ease); display: flex; }
+.nmodal__close { position: absolute; top: 12px; right: 12px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; background: var(--sky); color: var(--navy); font-size: 26px; line-height: 1; }
+.nmodal__body { display: grid; grid-template-columns: minmax(0, 420px) 1fr; width: 100%; min-height: 0; }
+.nmodal__media { background: #0E1A2E; display: grid; place-items: center; min-height: 0; }
+.nmodal__media video, .nmodal__media img { width: 100%; height: 100%; max-height: calc(100vh - 40px); object-fit: contain; }
+.nmodal__info { padding: 36px 32px 28px; overflow-y: auto; max-height: calc(100vh - 40px); display: flex; flex-direction: column; gap: 12px; }
+.nmodal__title { font-size: 22px; line-height: 1.25; font-weight: 600; color: var(--navy); padding-right: 36px; }
+.nmodal__info p { font-size: 15px; line-height: 1.65; color: var(--ink); }
+.nmodal__info > * { flex-shrink: 0; }
+.nmodal__info .btn { align-self: flex-start; margin-top: 8px; }
+
+@media (max-width: 1080px) { .news { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) {
+  .news { grid-template-columns: 1fr; }
+  .nmodal { padding: 0; align-items: end; }
+  .nmodal__box { border-radius: 22px 22px 0 0; max-height: 94vh; }
+  .nmodal__body { display: block; overflow-y: auto; max-height: 94vh; }
+  .nmodal__media { height: 50vh; }
+  .nmodal__media video, .nmodal__media img { height: 100%; max-height: none; }
+  .nmodal__info { max-height: none; overflow: visible; padding: 20px 18px 28px; }
+  .nmodal__title { font-size: 19px; }
+}

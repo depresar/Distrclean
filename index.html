@@ -352,6 +352,20 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();</script>
   </div>
 </section>
 
+<!-- ============ НОВОСТИ ============ -->
+<section class="section section--tint" id="news">
+  <div class="container">
+    <div class="section-head section-head--row">
+      <div>
+        <p class="eyebrow">Новости</p>
+        <h2 class="h2">Новости и события</h2>
+      </div>
+      <a class="btn btn--max" data-contact="max-news" href="https://max.ru/join/6GpnnR9eTiUBH7mHo5LJrflM82vClnwvkssFDJnFTH0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Все новости в MAX</a>
+    </div>
+    <div class="news" data-news></div>
+  </div>
+</section>
+
 <!-- ============ КОНСУЛЬТАЦИЯ ============ -->
 <section class="section" id="contact">
   <div class="container">
@@ -401,6 +415,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();</script>
         <a href="#catalog">Каталог</a>
         <a href="#clients">Наши клиенты</a>
         <a href="#awards">Достижения</a>
+        <a href="#news">Новости</a>
       </nav>
       <nav class="footer__col" aria-label="Отрасли">
         <p class="footer__h">Отрасли</p>
@@ -463,6 +478,13 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();</script>
   </button>
 </div>
 
+<div class="nmodal" hidden role="dialog" aria-modal="true" aria-labelledby="nmodal-title">
+  <div class="nmodal__box">
+    <button class="nmodal__close" type="button" aria-label="Закрыть">×</button>
+    <div class="nmodal__body"></div>
+  </div>
+</div>
+
 <div class="lightbox" hidden>
   <button class="lightbox__close" type="button" aria-label="Закрыть">×</button>
   <div class="lightbox__body"></div>
@@ -472,5 +494,6 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();</script>
 <script src="js/search.js"></script>
 <script src="js/main.js"></script>
 <script src="js/fab.js"></script>
+<script src="js/news.js"></script>
 </body>
 </html>
