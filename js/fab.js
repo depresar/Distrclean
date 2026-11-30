@@ -3,7 +3,7 @@
 window.CONTACTS = {
   phone: '+79251733345',                    // телефон для звонка
   telegram: 'https://t.me/+79251733345',    // Telegram (сейчас — чат по номеру телефона)
-  max: ''                                   // MAX: вставьте ссылку на профиль/канал, например https://max.ru/...
+  max: 'https://max.ru/join/6GpnnR9eTiUBH7mHo5LJrflM82vClnwvkssFDJnFTH0' // MAX
 };
 (function () {
   'use strict';
