@@ -8,6 +8,9 @@ window.NEWS = [
     tag: 'Кейс',
     title: 'Надежда умирает последней — даже когда изделие в сгустках крови',
     poster: 'assets/news/hospital-linen.jpg',
+    // фото «до / после» — показываются в тексте после абзаца с номером compareAfter (счёт с 0)
+    compare: ['assets/news/hospital-linen-before.jpg', 'assets/news/hospital-linen-after.jpg'],
+    compareAfter: 1,
     text: [
       'В больницах после сложных операций текстиль часто отправляют в утиль (ну так должно быть, но не в наших случаях 🫣): кровь, биологические жидкости, лекарственные препараты — кажется, что ткань уже не спасти. Но, как и в медицине, надежда умирает последней.',
       'На фото — результат работы нашего специалиста: слева простыня, которую уже готовы были списать, справа — она же после обработки. Чистая, следов биологии и повреждений волокон ткани нет.',
@@ -80,7 +83,16 @@ window.NEWS = [
                : '<div class="nmodal__media nmodal__media--photo"><img src="' + n.poster + '" alt=""></div>') +
       '<div class="nmodal__info"><span class="ncard__tag ncard__tag--inline">' + esc(n.tag) + '</span>' +
       '<h2 class="nmodal__title" id="nmodal-title">' + esc(n.title) + '</h2>' +
-      n.text.map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('') +
+      n.text.map(function (p, i) {
+        var html = '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>';
+        if (n.compare && i === (n.compareAfter || 0)) {
+          html += '<div class="ncompare">' +
+            '<figure><img src="' + n.compare[0] + '" alt="До обработки" loading="lazy"><figcaption>До</figcaption></figure>' +
+            '<figure><img src="' + n.compare[1] + '" alt="После обработки" loading="lazy"><figcaption class="is-after">После</figcaption></figure>' +
+          '</div>';
+        }
+        return html;
+      }).join('') +
       '<a class="btn btn--max" href="' + max + '" target="_blank" rel="noopener">Больше новостей в MAX</a></div>';
     modal.hidden = false;
     document.documentElement.classList.add('modal-open');
