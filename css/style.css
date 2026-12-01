@@ -847,3 +847,6 @@ html.modal-open { overflow: hidden; }
   .nmodal__info { max-height: none; overflow: visible; padding: 20px 18px 28px; }
   .nmodal__title { font-size: 19px; }
 }
+
+.nmodal__media--photo img { object-fit: cover; object-position: center; }
+@media (max-width: 760px) { .nmodal__media--photo { height: auto; aspect-ratio: 16 / 10; } }
