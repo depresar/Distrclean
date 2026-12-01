@@ -7,9 +7,8 @@
 <meta name="description" content="Снижаем расходы на профессиональную химию до 30% за счёт умных автоматизированных технологий и систем дозирования. Для ЛПУ, HoReCa, пищевых производств, химчисток и прачечных.">
 <meta name="theme-color" content="#0B3F8C">
 <link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/rubik-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -386,7 +385,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();</script>
         <label class="field"><span>Имя</span><input type="text" name="name" autocomplete="name" placeholder="Как к вам обращаться" required></label>
         <label class="field"><span>Телефон</span><input type="tel" name="phone" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></label>
         <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" placeholder="mail@company.ru"></label>
-        <label class="check"><input type="checkbox" name="agree" checked required><span>Я согласен(а) с <a href="#">Политикой обработки персональных данных</a></span></label>
+        <label class="check"><input type="checkbox" name="agree" required><span>Даю <a href="consent.html" target="_blank">согласие на&nbsp;обработку персональных данных</a> и&nbsp;подтверждаю, что ознакомлен(а) с&nbsp;<a href="privacy.html" target="_blank">Политикой обработки персональных данных</a></span></label>
         <button class="btn btn--primary btn--lg btn--block" type="submit">Отправить заявку</button>
         <p class="form__ok" hidden>Спасибо! Заявка отправлена — мы свяжемся с&nbsp;вами в&nbsp;ближайшее время.</p>
       </form>
@@ -438,15 +437,15 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();</script>
     <div class="footer__bottom">
       <span>© 2026 ООО «Дистрклин» · Limited Liability Company DISTRCLEAN</span>
       <span class="footer__links">
-        <a href="#">Политика обработки персональных данных</a>
-        <a href="#">Согласие на обработку персональных данных</a>
+        <a href="privacy.html">Политика обработки персональных данных</a>
+        <a href="consent.html">Согласие на обработку персональных данных</a>
       </span>
     </div>
   </div>
 </footer>
 
 <div class="cookie" hidden>
-  <p>Мы используем файлы cookie, чтобы сайт работал удобнее. Продолжая пользоваться сайтом, вы соглашаетесь с&nbsp;этим.</p>
+  <p>Мы используем файлы cookie, чтобы сайт работал удобнее. Продолжая пользоваться сайтом, вы соглашаетесь с&nbsp;этим. <a href="privacy.html#cookie">Подробнее</a></p>
   <button class="btn btn--dark btn--sm" type="button">Понятно</button>
 </div>
 

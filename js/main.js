@@ -314,6 +314,7 @@
     phone.value = r;
   });
 
+  form.elements.agree.addEventListener('change', function () { this.closest('.check').classList.remove('is-invalid'); });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var ok = true;
@@ -322,6 +323,8 @@
     if (!name.value.trim()) { name.classList.add('is-invalid'); ok = false; }
     if (phone.value.replace(/\D/g, '').length !== 11) { phone.classList.add('is-invalid'); ok = false; }
     if (email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) { email.classList.add('is-invalid'); ok = false; }
+    var agreeLabel = agree.closest('.check');
+    agreeLabel.classList.toggle('is-invalid', !agree.checked);
     if (!agree.checked) ok = false;
     if (!ok) { var bad = form.querySelector('.is-invalid'); if (bad) bad.focus(); return; }
 
