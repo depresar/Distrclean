@@ -877,3 +877,30 @@ html.modal-open { overflow: hidden; }
 .legal__req p { margin: 0 !important; }
 .legal__nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
 @media print { .header, .footer, .fab, .cookie, .preloader, .legal__nav { display: none !important; } .legal { padding: 0; background: #fff; } .legal__box { border: 0; padding: 0; } }
+
+/* =========================================================
+   КНОПКА «НАВЕРХ» С ПРОГРЕССОМ
+   ========================================================= */
+.totop {
+  position: fixed; right: 24px; bottom: 24px; z-index: 69;
+  width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--navy);
+  background: rgba(255,255,255,.96); box-shadow: var(--shadow);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none;
+  transition: opacity .3s var(--ease), transform .3s var(--ease), bottom .3s var(--ease), background .2s, color .2s;
+}
+.totop.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.totop.is-hidden { opacity: 0; pointer-events: none; }
+.totop.is-shifted { right: 26px; bottom: 92px; } /* над кнопкой «Подобрать решение» */
+.totop:hover { background: var(--navy); color: #fff; }
+.totop__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.totop__track { fill: none; stroke: var(--line); stroke-width: 3; }
+.totop__bar { fill: none; stroke: var(--orange); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .1s linear; }
+.totop__arrow { width: 20px; height: 20px; transition: transform .25s var(--ease); }
+.totop:hover .totop__arrow { transform: translateY(-2px); }
+@media (max-width: 760px) {
+  .totop { right: 18px; bottom: 16px; width: 48px; height: 48px; }
+  .totop.is-shifted { right: 20px; bottom: 84px; }
+  .cookie:not([hidden]) ~ .totop.is-shifted { bottom: 218px; }
+}
