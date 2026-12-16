@@ -904,3 +904,11 @@ html.modal-open { overflow: hidden; }
   .totop.is-shifted { right: 20px; bottom: 84px; }
   .cookie:not([hidden]) ~ .totop.is-shifted { bottom: 218px; }
 }
+
+/* Подпись разработчика в подвале */
+.footer__dev { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.08); font-size: 13px; }
+.footer__dev a { display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,.45); transition: color .2s; }
+.footer__dev b { font-weight: 500; color: rgba(255,255,255,.7); transition: color .2s; }
+.footer__dev svg { width: 14px; height: 14px; transition: transform .25s var(--ease); }
+.footer__dev a:hover, .footer__dev a:hover b { color: #fff; }
+.footer__dev a:hover svg { transform: translate(2px, -2px); }
