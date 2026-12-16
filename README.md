@@ -36,3 +36,6 @@ python3 -m http.server 8000
 
 ## Тексты отраслей
 Тексты 7 направлений (госзаказчики, ЛПУ, пищевые и т.д.) лежат в `js/main.js`, в массиве `SECTORS`.
+
+## SEO
+После любых правок страниц или товаров запустите `python3 tools/seo.py` — он обновит canonical, Open Graph, разметку Schema.org, товары каталога в HTML, `sitemap.xml` и `robots.txt`.

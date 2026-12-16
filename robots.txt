@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /_source/
+Disallow: /tools/
+
+Sitemap: https://distrclean.ru/sitemap.xml

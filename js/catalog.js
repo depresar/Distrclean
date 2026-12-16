@@ -123,5 +123,7 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   fromUrl();
   window.scrollTo(0, 0);
-  window.addEventListener('load', function () { if (!location.hash || location.hash.indexOf('#p-') === 0 || CATS.some(function (c) { return '#' + c.id === location.hash; })) window.scrollTo(0, 0); });
+  // Разделы теперь есть прямо в HTML, и браузер сам прыгает к #seko и т.п. — возвращаем страницу наверх
+  var toTop = function () { if (!location.hash || location.hash.indexOf('#p-') === 0 || CATS.some(function (c) { return '#' + c.id === location.hash; })) window.scrollTo(0, 0); };
+  window.addEventListener('load', function () { toTop(); setTimeout(toTop, 0); requestAnimationFrame(toTop); });
 })();
