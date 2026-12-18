@@ -209,7 +209,10 @@ function pickFiles(accept, multiple) {
   });
 }
 async function canvasOf(file, max) {
-  const img = await createImageBitmap(file);
+  let img;
+  try { img = await createImageBitmap(file); } catch (e) {
+    const err = new Error('format'); err.file = file.name; throw err;
+  }
   const k = Math.min(1, max / Math.max(img.width, img.height));
   const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
@@ -223,13 +226,23 @@ async function toBlob(c, q = IMG_Q) {
 function addPending(path, blob) { pending.set(path, blob); previews.set(path, URL.createObjectURL(blob)); return path; }
 /* Обычное фото → assets/img/uploads/… (SVG оставляем как есть) */
 async function uploadImage(file, max = IMG_MAX, dir = 'assets/img/uploads') {
-  if (file.type === 'image/svg+xml') return addPending(dir + '/' + stamp() + '.svg', file);
+  try { return await uploadImage_(file, max, dir); } catch (e) {
+    toast('Не получилось открыть «' + file.name + '». Сохраните фото как JPG или PNG и загрузите снова.', 9000); throw e;
+  }
+}
+async function uploadImage_(file, max, dir) {
+  if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) return addPending(dir + '/' + stamp() + '.svg', file);
   toast('Обрабатываем фото…', 1500);
   const { blob, ext } = await toBlob(await canvasOf(file, max));
   return addPending(dir + '/' + stamp() + '.' + ext, blob);
 }
 /* Фото товара: крупное (1000) + превью (480) с одним именем */
 async function uploadProductImage(file) {
+  try { return await uploadProductImage_(file); } catch (e) {
+    toast('Не получилось открыть «' + file.name + '». Сохраните фото как JPG или PNG и загрузите снова.', 9000); return null;
+  }
+}
+async function uploadProductImage_(file) {
   toast('Обрабатываем фото…', 1500);
   const name = 'u' + stamp();
   const big = await toBlob(await canvasOf(file, 1000)), sm = await toBlob(await canvasOf(file, 480), 0.8);
@@ -250,6 +263,7 @@ async function uploadAsIs(file, dir, exts) {
   const ext = (file.name.split('.').pop() || exts[0]).toLowerCase();
   return addPending(dir + '/' + stamp() + '.' + (exts.includes(ext) ? ext : exts[0]), file);
 }
+const isImg = (f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|avif|heic|heif|bmp|svg)$/i.test(f.name);
 const src = (p) => (!p ? '' : previews.get(p) || (/^(https?:|\/|blob:)/.test(p) ? p : '../' + p));
 const prodImg = (p, sm = true) => src('assets/img/products/' + p.img + (sm ? '-sm' : '') + '.webp');
 
@@ -298,6 +312,7 @@ async function start() {
   base.seo = {}; PAGES.forEach((p) => { base.seo[p] = readSeo(base.pages[p]); });
   draft = { data: clone(base.data), ops: {}, blocks: clone(base.blocks), seo: clone(base.seo) };
   loadFrame(); renderAll(); updateDirty();
+  $('#undo').addEventListener('click', undo);
 }
 
 /* ---------- Состояние ---------- */
@@ -305,7 +320,33 @@ const snapshot = () => JSON.stringify([draft.data, draft.ops, draft.blocks, draf
 let baseSnap = '';
 function isDirty() { return JSON.stringify([base.data, {}, base.blocks, base.seo]) !== snapshot(); }
 function setStatus(text, cls) { const s = $('#status'); s.textContent = text; s.className = 'status' + (cls ? ' ' + cls : ''); }
+/* Отмена: снимки черновика (до 40 шагов), Ctrl/⌘+Z или кнопка ↶ */
+const history_ = []; let histTimer = null, restoring = false;
+function pushHistory() {
+  if (restoring) return;
+  clearTimeout(histTimer);
+  const save = () => {
+    const snap = snapshot();
+    if (history_[history_.length - 1] !== snap) { history_.push(snap); if (history_.length > 40) history_.shift(); }
+    $('#undo').disabled = history_.length < 2;
+  };
+  // печатание текста склеиваем в один шаг, а нажатия кнопок — каждое отдельным шагом
+  const ae = document.activeElement, fd = frameDoc(), fe = fd && fd.activeElement;
+  const typing = (ae && ae.matches && ae.matches('input:not([type=checkbox]), textarea')) || (fe && fe.isContentEditable);
+  if (typing) histTimer = setTimeout(save, 600); else save();
+}
+function undo() {
+  clearTimeout(histTimer);
+  if (snapshot() !== history_[history_.length - 1]) history_.push(snapshot());
+  if (history_.length < 2) return toast('Отменять нечего');
+  history_.pop();
+  const [data, ops, blocks, seo] = JSON.parse(history_[history_.length - 1]);
+  restoring = true; draft = { data, ops, blocks, seo }; sel.clear();
+  loadFrame(); renderAll(); updateDirty(); restoring = false;
+  $('#undo').disabled = history_.length < 2; toast('Отменено');
+}
 function updateDirty() {
+  pushHistory();
   const d = isDirty(); $('#publish').disabled = !d;
   setStatus(d ? 'Есть неопубликованные изменения' : 'Всё опубликовано', d ? 'is-dirty' : '');
 }
@@ -697,7 +738,7 @@ let onModalClose = null;
 function openModal(title, bodyHtml, footHtml, onClose) {
   $('#m-title').textContent = title; $('#m-body').innerHTML = bodyHtml; $('#m-foot').innerHTML = footHtml || '';
   $('#m-body').onclick = null; $('#m-body').oninput = null; $('#m-body').onchange = null;
-  $('#modal').hidden = false; onModalClose = onClose || null;
+  $('#modal').hidden = false; onModalClose = onClose || null; modalKeys = null;
 }
 function closeModal() {
   if ($('#modal').hidden) return;
@@ -706,7 +747,15 @@ function closeModal() {
 }
 $('#m-close').addEventListener('click', closeModal);
 $('#modal').addEventListener('mousedown', (e) => { if (e.target.id === 'modal') closeModal(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+let modalKeys = null;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+  if (!$('#modal').hidden && modalKeys) modalKeys(e);
+  // Ctrl+S / Cmd+S — опубликовать
+  const typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === 'KeyZ' && !typing && $('#modal').hidden) { e.preventDefault(); undo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' || (e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); if (!$('#publish').disabled) $('#publish').click(); }
+});
 
 const fld = (label, name, val, type = 'text', extra = '') => type === 'textarea'
   ? `<label class="field"><span>${label}</span><textarea data-k="${name}" ${extra}>${esc(val)}</textarea></label>`
@@ -729,25 +778,98 @@ function refreshFrameData() { loadFrame(); }
 /* =========================================================
    Товары
    ========================================================= */
-let pFilter = 'all', pSearch = '';
+let pFilter = 'all', pStatus = '', pSearch = '';
+const sel = new Set();          // выделенные товары (id)
+let lastClicked = null;          // для выделения диапазона с Shift
 const cats = () => draft.data.CATEGORIES;
 const prods = () => draft.data.PRODUCTS;
 const catName = (id) => (cats().find((c) => c.id === id) || {}).name || '—';
-function renderProducts() {
-  $('#p-filters').innerHTML = [['all', 'Все (' + prods().length + ')']].concat(cats().map((c) => [c.id, (c.short || c.name) + ' (' + prods().filter((p) => p.cat === c.id).length + ')']))
-    .map(([id, n]) => `<button data-f="${esc(id)}" class="${pFilter === id ? 'is-active' : ''}">${esc(n)}</button>`).join('');
+const photos = (p) => (p.images && p.images.length ? p.images.slice() : [p.img]).filter(Boolean);
+function setPhotos(p, list) {
+  list = list.filter(Boolean);
+  p.img = list[0] || '';
+  if (list.length > 1) p.images = list; else delete p.images;
+}
+const STATUS = { hidden: ['Скрытые', (p) => p.hidden], isNew: ['Новинки', (p) => p.isNew], nophoto: ['Без фото', (p) => !p.img], noprice: ['Без цены', (p) => !p.price] };
+function visibleProducts() {
   const q = pSearch.toLowerCase();
-  $('#p-grid').innerHTML = prods().map((p, i) => ({ p, i }))
-    .filter(({ p }) => (pFilter === 'all' || p.cat === pFilter) && (!q || (p.name + ' ' + (p.desc || '')).toLowerCase().includes(q)))
-    .map(({ p, i }) => `<div class="pcard" draggable="true" data-i="${i}">
+  return prods().map((p, i) => ({ p, i })).filter(({ p }) => (pFilter === 'all' || p.cat === pFilter) && (!pStatus || STATUS[pStatus][1](p)) &&
+    (!q || (p.name + ' ' + (p.desc || '') + ' ' + (p.keys || '')).toLowerCase().includes(q)));
+}
+function renderProducts() {
+  [...sel].forEach((id) => { if (!prods().some((p) => p.id === id)) sel.delete(id); });
+  $('#p-filters').innerHTML = [['all', 'Все (' + prods().length + ')']].concat(cats().map((c) => [c.id, (c.short || c.name) + ' (' + prods().filter((p) => p.cat === c.id).length + ')']))
+    .map(([id, n]) => `<button data-f="${esc(id)}" class="${pFilter === id ? 'is-active' : ''}">${esc(n)}</button>`).join('') +
+    '<span class="filters__sep"></span>' + Object.entries(STATUS).map(([k, [n, f]]) => `<button data-st="${k}" class="${pStatus === k ? 'is-active' : ''}">${n} (${prods().filter(f).length})</button>`).join('');
+  const list = visibleProducts();
+  $('#p-grid').innerHTML = list.map(({ p, i }) => `<div class="pcard${sel.has(p.id) ? ' is-sel' : ''}" draggable="true" data-i="${i}" data-id="${esc(p.id)}">
+      <label class="pcard__check" title="Выделить (Shift — диапазон)"><input type="checkbox" data-sel ${sel.has(p.id) ? 'checked' : ''}></label>
+      <div class="pcard__quick"><button data-q="hidden" title="${p.hidden ? 'Показать на сайте' : 'Скрыть с сайта'}">${p.hidden ? '🙈' : '👁'}</button><button data-q="isNew" class="${p.isNew ? 'is-on' : ''}" title="Плашка «Новинка»">★</button></div>
       ${p.hidden ? '<span class="badge badge--hidden">скрыт</span>' : ''}${p.isNew ? '<span class="badge badge--new">новинка</span>' : ''}
-      <img class="contain" src="${prodImg(p)}" alt="" loading="lazy">
+      ${p.img ? `<img class="contain" src="${prodImg(p)}" alt="" loading="lazy">` : '<div class="pcard__nophoto">нет фото</div>'}
+      ${photos(p).length > 1 ? `<span class="pcard__count">${photos(p).length} фото</span>` : ''}
       <div class="pcard__body"><span class="pcard__name">${esc(p.name)}</span>
       <span class="pcard__meta">${esc(catName(p.cat))}</span><span class="pcard__price">${esc(priceText(p))}</span></div></div>`).join('') || '<p class="hint">Товаров не найдено.</p>';
+  renderBulk(list);
 }
-$('#p-filters').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { pFilter = b.dataset.f; renderProducts(); } });
+function renderBulk(list) {
+  const bar = $('#p-bulk'), n = sel.size;
+  $('#p-selall').textContent = list.length && list.every(({ p }) => sel.has(p.id)) ? 'Снять выделение' : 'Выбрать все' + (list.length ? ' (' + list.length + ')' : '');
+  bar.hidden = !n; if (!n) return;
+  bar.innerHTML = `<b>Выбрано: ${n}</b>
+    <button class="btn btn--ghost" data-b="show">Показать на сайте</button><button class="btn btn--ghost" data-b="hide">Скрыть</button>
+    <button class="btn btn--ghost" data-b="new">★ Новинка</button><button class="btn btn--ghost" data-b="unnew">Убрать «Новинку»</button>
+    <label class="bulk__f">В раздел <select data-b-cat><option value="">—</option>${cats().map((c) => `<option value="${esc(c.id)}">${esc(c.short || c.name)}</option>`).join('')}</select></label>
+    <label class="bulk__f">Цена <input type="number" min="0" step="10" placeholder="₽" data-b-price><button class="btn btn--ghost" data-b="price">OK</button></label>
+    <label class="bulk__f">Цена ± <input type="number" step="1" placeholder="%" data-b-pct><button class="btn btn--ghost" data-b="pct">OK</button></label>
+    <button class="btn btn--danger" data-b="del">Удалить</button><button class="icon-btn" data-b="clear" title="Снять выделение">✕</button>`;
+}
+function bulk(fn, msg) { prods().forEach((p) => { if (sel.has(p.id)) fn(p); }); renderLists(); updateDirty(); if (msg) toast(msg); }
+$('#p-bulk').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-b]'); if (!b) return; const n = sel.size;
+  const act = b.dataset.b;
+  if (act === 'show') bulk((p) => delete p.hidden, 'Показаны на сайте: ' + n);
+  if (act === 'hide') bulk((p) => (p.hidden = true), 'Скрыты: ' + n);
+  if (act === 'new') bulk((p) => (p.isNew = true), '«Новинка» у ' + n);
+  if (act === 'unnew') bulk((p) => delete p.isNew, '«Новинка» снята у ' + n);
+  if (act === 'price') { const v = Number($('[data-b-price]').value); bulk((p) => { if (v > 0) p.price = v; else delete p.price; }, v > 0 ? 'Цена ' + v + ' ₽ у ' + n : 'Цена убрана у ' + n); }
+  if (act === 'pct') {
+    const k = Number($('[data-b-pct]').value); if (!k) return toast('Впишите процент, например 10 или -5');
+    let skipped = 0; bulk((p) => { if (p.price) p.price = Math.round(p.price * (1 + k / 100) / 10) * 10; else skipped++; });
+    toast('Цены изменены на ' + k + '%' + (skipped ? '. Без цены (пропущены): ' + skipped : ''));
+  }
+  if (act === 'del') { if (!window.confirm('Удалить выбранные товары (' + n + ')? Если они временно закончились — лучше «Скрыть».')) return; draft.data.PRODUCTS = prods().filter((p) => !sel.has(p.id)); sel.clear(); renderLists(); updateDirty(); toast('Удалено: ' + n); }
+  if (act === 'clear') { sel.clear(); renderProducts(); }
+});
+$('#p-bulk').addEventListener('change', (e) => {
+  const c = e.target.closest('[data-b-cat]'); if (!c || !c.value) return;
+  const n = sel.size; bulk((p) => (p.cat = c.value), 'Перенесено в «' + catName(c.value) + '»: ' + n);
+});
+$('#p-selall').addEventListener('click', () => {
+  const list = visibleProducts(), all = list.length && list.every(({ p }) => sel.has(p.id));
+  list.forEach(({ p }) => (all ? sel.delete(p.id) : sel.add(p.id))); renderProducts();
+});
+$('#p-filters').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-f]'); if (b) { pFilter = b.dataset.f; renderProducts(); }
+  const st = e.target.closest('[data-st]'); if (st) { pStatus = pStatus === st.dataset.st ? '' : st.dataset.st; renderProducts(); }
+});
 $('#p-search').addEventListener('input', (e) => { pSearch = e.target.value; renderProducts(); });
-$('#p-grid').addEventListener('click', (e) => { const c = e.target.closest('.pcard'); if (c) openProduct(prods()[+c.dataset.i].id); });
+$('#p-grid').addEventListener('click', (e) => {
+  const c = e.target.closest('.pcard'); if (!c) return;
+  const p = prods()[+c.dataset.i];
+  const q = e.target.closest('[data-q]');
+  if (q) { e.preventDefault(); if (p[q.dataset.q]) delete p[q.dataset.q]; else p[q.dataset.q] = true; renderLists(); updateDirty(); return; }
+  if (e.target.closest('.pcard__check') || e.metaKey || e.ctrlKey || e.shiftKey) {
+    if (e.target.matches('input[data-sel]') === false) e.preventDefault();
+    const ids = visibleProducts().map(({ p: x }) => x.id);
+    if (e.shiftKey && lastClicked && ids.includes(lastClicked)) {
+      const [a, b] = [ids.indexOf(lastClicked), ids.indexOf(p.id)].sort((x, y) => x - y);
+      ids.slice(a, b + 1).forEach((id) => sel.add(id));
+    } else if (sel.has(p.id)) sel.delete(p.id); else sel.add(p.id);
+    lastClicked = p.id; renderProducts(); return;
+  }
+  openProduct(p.id);
+});
 dragSort($('#p-grid'), '.pcard', () => prods());
 $('#p-add').addEventListener('click', () => {
   const id = 'p' + stamp();
@@ -755,27 +877,80 @@ $('#p-add').addEventListener('click', () => {
   renderProducts(); openProduct(id);
   toast('Товар создан скрытым. Заполните поля, добавьте фото и отметьте «Показывать на сайте».', 7000);
 });
+
+/* «Из фото»: каждое фото — новый скрытый товар. Название берётся из имени файла,
+   «Название Описание_ текст» — разделяется на название и описание (как в архиве с товарами). */
+function nameFromFile(fn) {
+  let t = fn.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = t.split(/\s*Описание\s*/i);
+  return { name: (m[0] || 'Новый товар').trim(), desc: (m[1] || '').trim().replace(/^[:—-]\s*/, '') };
+}
+async function addFromPhotos(files) {
+  files = files.filter(isImg); if (!files.length) return;
+  const cat = pFilter !== 'all' ? pFilter : cats()[0].id, made = [];
+  for (let i = 0; i < files.length; i++) {
+    toast('Обрабатываем фото ' + (i + 1) + ' из ' + files.length + '…', 60000);
+    const n = await uploadProductImage(files[i]); if (!n) continue;
+    const { name, desc } = nameFromFile(files[i].name);
+    const p = { id: 'p' + stamp(), cat, name, desc, img: n, hidden: true }; prods().unshift(p); made.push(p.id);
+  }
+  sel.clear(); made.forEach((id) => sel.add(id)); renderLists(); updateDirty();
+  toast('Добавлено товаров: ' + made.length + '. Они скрыты и выделены — проверьте названия и нажмите «Показать на сайте».', 9000);
+}
+$('#p-fromphotos').addEventListener('click', async () => addFromPhotos(await pickFiles('image/*', true)));
+$('#p-grid').addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); $('#p-grid').classList.add('is-drop'); } });
+$('#p-grid').addEventListener('dragleave', () => $('#p-grid').classList.remove('is-drop'));
+$('#p-grid').addEventListener('drop', (e) => { $('#p-grid').classList.remove('is-drop'); if (e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); e.stopPropagation(); addFromPhotos([...e.dataTransfer.files]); } }, true);
+
+/* Галерея фото в окне товара: перетаскивание, удаление, добавление (кнопкой или бросить файлы) */
+function productPhotos(box, p) {
+  const render = () => {
+    const list = photos(p);
+    box.innerHTML = list.map((n, i) => `<div class="thumb" draggable="true" data-i="${i}"><img src="${src('assets/img/products/' + n + '-sm.webp')}" alt="">` +
+      (i === 0 ? '<span class="thumb__tag">обложка</span>' : `<button class="thumb__hover" data-cover="${i}" title="Сделать обложкой">★</button>`) +
+      `<button class="thumb__x" data-del="${i}" title="Удалить">✕</button></div>`).join('') +
+      '<button class="thumb thumb--add" data-addph>+ Добавить фото<br><small>или перетащите сюда</small></button>';
+  };
+  const add = async (files) => { for (const f of files.filter(isImg)) { const n = await uploadProductImage(f); if (n) setPhotos(p, photos(p).concat(n)); } render(); renderProducts(); updateDirty(); };
+  render();
+  let dragI = null;
+  box.addEventListener('click', async (e) => {
+    const del = e.target.closest('[data-del]'), cv = e.target.closest('[data-cover]');
+    if (del) { const l = photos(p); l.splice(+del.dataset.del, 1); setPhotos(p, l); render(); renderProducts(); updateDirty(); return; }
+    if (cv) { const l = photos(p); l.unshift(l.splice(+cv.dataset.cover, 1)[0]); setPhotos(p, l); render(); renderProducts(); updateDirty(); return; }
+    if (e.target.closest('[data-addph]')) add(await pickFiles('image/*', true));
+  });
+  box.addEventListener('dragstart', (e) => { const th = e.target.closest('.thumb[data-i]'); if (th) dragI = +th.dataset.i; });
+  box.addEventListener('dragover', (e) => { e.preventDefault(); $$('.thumb', box).forEach((x) => x.classList.remove('is-over', 'is-drop')); const th = e.target.closest('.thumb'); if (th) th.classList.add(th.dataset.i ? 'is-over' : 'is-drop'); });
+  box.addEventListener('drop', (e) => {
+    e.preventDefault(); $$('.thumb', box).forEach((x) => x.classList.remove('is-over', 'is-drop'));
+    if (e.dataTransfer.files && e.dataTransfer.files.length) return add([...e.dataTransfer.files]);
+    const th = e.target.closest('.thumb[data-i]');
+    if (dragI != null && th) { const l = photos(p); const [m] = l.splice(dragI, 1); l.splice(+th.dataset.i, 0, m); setPhotos(p, l); render(); renderProducts(); updateDirty(); }
+    dragI = null;
+  });
+}
 function openProduct(id) {
   const p = prods().find((x) => x.id === id); if (!p) return toast('Товар не найден');
   const opts = cats().map((c) => `<option value="${esc(c.id)}" ${c.id === p.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  const nav = visibleProducts().map(({ p: x }) => x.id), k = nav.indexOf(p.id);
   openModal(p.name || 'Товар', `
-    <div class="row"><div class="field"><span>Фото — нажмите, чтобы заменить (лучше квадратное, на белом фоне)</span><img class="cover contain" id="pr-img" src="${p.img ? prodImg(p, false) : ''}" alt=""></div>
-      <div style="display:grid;gap:12px;align-content:start">${fld('Название', 'name', p.name)}
-        <label class="field"><span>Раздел</span><select data-k="cat">${opts}</select></label>
-        ${fld('Цена, ₽ (пусто — «Цена по запросу»)', 'price:num0', p.price || '', 'number', 'min="0" step="10"')}</div></div>
+    <div class="field"><span>Фото — первое будет обложкой; порядок — перетаскиванием; ★ — сделать обложкой. Лучше квадратные, на белом фоне.</span><div class="thumbs" id="pr-photos"></div></div>
+    <div class="row">${fld('Название', 'name', p.name)}<label class="field"><span>Раздел</span><select data-k="cat">${opts}</select></label></div>
+    ${fld('Цена, ₽ (пусто — «Цена по запросу»)', 'price:num0', p.price || '', 'number', 'min="0" step="10"')}
     ${fld('Описание', 'desc', p.desc || '', 'textarea', 'rows="5"')}
     ${fld('Дополнительные слова для поиска (через пробел)', 'keys', p.keys || '')}
-    ${chk('Показывать на сайте', 'hidden:not', !p.hidden)}
-    ${chk('Плашка «Новинка»', 'isNew:opt', !!p.isNew)}`,
-    '<button class="btn btn--danger" id="m-del">Удалить товар</button><button class="btn btn--ghost" id="m-dup">Дублировать</button><span class="spacer"></span><button class="btn btn--dark" id="m-ok">Готово</button>',
+    <div class="media-row">${chk('Показывать на сайте', 'hidden:not', !p.hidden)}${chk('Плашка «Новинка»', 'isNew:opt', !!p.isNew)}</div>`,
+    '<button class="btn btn--danger" id="m-del">Удалить</button><button class="btn btn--ghost" id="m-dup">Дублировать</button><span class="spacer"></span>' +
+    (nav.length > 1 && k >= 0 ? `<button class="btn btn--ghost" id="m-prev" ${k ? '' : 'disabled'} title="Предыдущий товар (Alt+←)">‹</button><span class="mini">${k + 1} / ${nav.length}</span><button class="btn btn--ghost" id="m-next" ${k < nav.length - 1 ? '' : 'disabled'} title="Следующий товар (Alt+→)">›</button>` : '') +
+    '<button class="btn btn--dark" id="m-ok">Готово</button>',
     () => { if (curPage === 'catalog.html') refreshFrameData(); });
   const body = $('#m-body');
-  bindFields(body, p, (k) => { if (k === 'name') $('#m-title').textContent = p.name || 'Товар'; if (k === 'hidden' && !p.hidden) delete p.hidden; if (k === 'keys' && !p.keys) delete p.keys; });
-  $('#pr-img').addEventListener('click', async () => {
-    const [f] = await pickFiles('image/*'); if (!f) return;
-    const n = await uploadProductImage(f); if (!n) return;
-    p.img = n; $('#pr-img').src = prodImg(p, false); updateDirty();
-  });
+  bindFields(body, p, (key) => { if (key === 'name') $('#m-title').textContent = p.name || 'Товар'; if (key === 'hidden' && !p.hidden) delete p.hidden; if (key === 'keys' && !p.keys) delete p.keys; renderProducts(); });
+  productPhotos($('#pr-photos'), p);
+  const go = (d) => { const nid = nav[k + d]; if (!nid) return; closeModal(); openProduct(nid); };
+  if ($('#m-prev')) { $('#m-prev').onclick = () => go(-1); $('#m-next').onclick = () => go(1); }
+  modalKeys = (e) => { if (e.altKey && e.key === 'ArrowLeft') go(-1); if (e.altKey && e.key === 'ArrowRight') go(1); };
   $('#m-ok').onclick = closeModal;
   $('#m-del').onclick = () => { if (!window.confirm('Удалить «' + p.name + '»? Если товар временно закончился — лучше снять галочку «Показывать на сайте».')) return; prods().splice(prods().indexOf(p), 1); closeModal(); };
   $('#m-dup').onclick = () => { const c = clone(p); c.id = 'p' + stamp(); c.name = p.name + ' (копия)'; c.hidden = true; prods().splice(prods().indexOf(p) + 1, 0, c); closeModal(); openProduct(c.id); toast('Копия создана скрытой'); };
@@ -982,7 +1157,8 @@ $('#publish').addEventListener('click', async () => {
   const fd = frameDoc(); if (fd && fd.activeElement && fd.activeElement.blur) fd.activeElement.blur();
   const outs = buildOutputs(), files = Object.entries(outs).map(([path, text]) => ({ path, text }));
   const all = Object.values(outs).join('\n');
-  for (const [p, blob] of pending) if (all.includes(p)) files.push({ path: p, blob });
+  const usedPath = (p) => all.includes(p) || (/^assets\/img\/products\//.test(p) && all.includes('"' + p.replace(/^assets\/img\/products\//, '').replace(/(-sm)?\.webp$/, '') + '"'));
+  for (const [p, blob] of pending) if (usedPath(p)) files.push({ path: p, blob });
   if (!files.length) { draft.ops = {}; return updateDirty(); }
   const btn = $('#publish'); btn.disabled = true; setStatus('Публикуем…');
   try {
@@ -991,7 +1167,7 @@ $('#publish').addEventListener('click', async () => {
     Object.assign(overlay, draft.ops);
     Object.entries(outs).forEach(([p, t]) => { if (base.pages[p] != null) base.pages[p] = t; });
     base.data = clone(draft.data); base.blocks = clone(draft.blocks); base.seo = clone(draft.seo); draft.ops = {};
-    for (const p of [...pending.keys()]) if (all.includes(p)) pending.delete(p);
+    for (const p of [...pending.keys()]) if (usedPath(p)) pending.delete(p);
     setStatus('Опубликовано — на сайте через 1–2 минуты', 'is-ok'); btn.disabled = true;
     toast('Готово! Изменения появятся на сайте через 1–2 минуты.', 6000);
   } catch (e) {

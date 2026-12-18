@@ -7,7 +7,7 @@
 <title>Админка — Дистрклин</title>
 <link rel="icon" href="../assets/img/logo-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/fonts.css">
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body>
 
@@ -38,6 +38,7 @@
     </nav>
     <div class="bar__right">
       <span class="status" id="status"></span>
+      <button class="icon-btn" id="undo" title="Отменить последнее действие (Ctrl/⌘+Z)" aria-label="Отменить" disabled>↶</button>
       <button class="btn btn--accent" id="publish" disabled>Опубликовать</button>
       <button class="icon-btn" id="menu-btn" title="Ещё" aria-label="Ещё">⋯</button>
       <div class="menu" id="menu" hidden>
@@ -74,9 +75,12 @@
       <h2>Товары</h2>
       <div class="filters" id="p-filters"></div>
       <input class="search" id="p-search" type="search" placeholder="Поиск">
+      <button class="btn btn--ghost" id="p-selall">Выбрать все</button>
+      <button class="btn btn--ghost" id="p-fromphotos" title="Каждое фото станет отдельным товаром">+ Из фото</button>
       <button class="btn btn--dark" id="p-add">+ Добавить товар</button>
     </div>
-    <p class="hint">Порядок на сайте — перетаскивайте карточки. Клик по карточке — редактирование.</p>
+    <div class="bulk" id="p-bulk" hidden></div>
+    <p class="hint">Клик — редактировать. Галочка, Ctrl/⌘+клик — выделить, Shift — выделить диапазон. 👁 и ★ на карточке — быстро скрыть и отметить новинкой. Порядок — перетаскиванием. Перетащите фото с компьютера в сетку — из каждого получится товар. Ctrl/⌘+S — опубликовать.</p>
     <div class="grid" id="p-grid"></div>
   </main>
 
@@ -125,6 +129,6 @@
 </div>
 
 <div class="toast" id="toast" hidden></div>
-<script src="admin.js?v=1"></script>
+<script src="admin.js?v=2"></script>
 </body>
 </html>

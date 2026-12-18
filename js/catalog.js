@@ -70,11 +70,41 @@
   var modal = document.querySelector('.pmodal');
   var mBody = modal.querySelector('.pmodal__body');
   var lastFocus = null;
+  // Галерея товара: первое фото — обложка, остальные — миниатюрами и стрелками
+  function gallery(p) {
+    var imgs = (p.images && p.images.length ? p.images : [p.img]).filter(Boolean);
+    var big = function (n) { return 'assets/img/products/' + n + '.webp'; };
+    var many = imgs.length > 1;
+    return '<div class="pmodal__img' + (many ? ' has-gallery' : '') + '">' +
+      '<div class="pgal__main"><img src="' + big(imgs[0]) + '" alt="' + esc(p.name) + '" data-gal-main>' +
+      (many ? '<button type="button" class="pgal__nav pgal__nav--prev" data-gal-step="-1" aria-label="Предыдущее фото">‹</button><button type="button" class="pgal__nav pgal__nav--next" data-gal-step="1" aria-label="Следующее фото">›</button>' : '') +
+      '</div>' +
+      (many ? '<div class="pgal__thumbs">' + imgs.map(function (n, i) {
+        return '<button type="button" class="pgal__thumb' + (i ? '' : ' is-active') + '" data-gal="' + i + '" data-src="' + big(n) + '" aria-label="Фото ' + (i + 1) + '"><img src="assets/img/products/' + n + '-sm.webp" alt="" loading="lazy"></button>';
+      }).join('') + '</div>' : '') + '</div>';
+  }
+  function galleryGo(i) {
+    var th = mBody.querySelectorAll('.pgal__thumb'); if (!th.length) return;
+    i = (i + th.length) % th.length;
+    th.forEach(function (t, k) { t.classList.toggle('is-active', k === i); });
+    mBody.querySelector('[data-gal-main]').src = th[i].dataset.src;
+  }
+  modal.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-gal]'); if (t) return galleryGo(+t.dataset.gal);
+    var s = e.target.closest('[data-gal-step]');
+    if (s) { var cur = [].indexOf.call(mBody.querySelectorAll('.pgal__thumb'), mBody.querySelector('.pgal__thumb.is-active')); galleryGo(cur + +s.dataset.galStep); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (modal.hidden || !mBody.querySelector('.pgal__thumb')) return;
+    var cur = [].indexOf.call(mBody.querySelectorAll('.pgal__thumb'), mBody.querySelector('.pgal__thumb.is-active'));
+    if (e.key === 'ArrowRight') galleryGo(cur + 1); if (e.key === 'ArrowLeft') galleryGo(cur - 1);
+  });
+
   function openProduct(id) {
     var p = P.filter(function (x) { return x.id === id; })[0]; if (!p) return;
     lastFocus = document.activeElement;
     mBody.innerHTML =
-      '<div class="pmodal__img"><img src="assets/img/products/' + p.img + '.webp" alt="' + esc(p.name) + '"></div>' +
+      gallery(p) +
       '<div class="pmodal__info">' + (p.isNew ? '<span class="pbadge pbadge--inline">Новинка</span>' : '') +
         '<span class="pcard__brand">' + esc(catName[p.cat]) + '</span>' +
         '<h2 class="pmodal__name" id="pmodal-title">' + esc(p.name) + '</h2>' +
