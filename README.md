@@ -20,7 +20,8 @@ python3 -m http.server 8000
 | `css/fonts.css`, `assets/fonts/` | Шрифт Rubik — локально, без загрузки с Google |
 | `css/style.css` | Все стили. Цвета и размеры — в начале файла (`:root`) |
 | `js/main.js` | Скрипты: видео, вкладки отраслей, анимация цифр, форма, слайдер |
-| `js/products.js` | Список товаров и разделов каталога (название, описание, цена, фото) |
+| `admin/` | **Админка** — https://distrclean.ru/admin/ (инструкция — ADMIN.md) |
+| `js/data/products.js` | Список товаров и разделов каталога (название, описание, цена, фото) |
 | `js/catalog.js` | Логика страницы каталога |
 | `js/fab.js` | Плавающая кнопка «Подобрать решение». **Все контакты (телефон, Telegram, MAX) меняются здесь** — в `window.CONTACTS` |
 | `js/news.js` | Новости на главной (массив `NEWS`, видео и обложки — в `assets/news/`) |
@@ -39,3 +40,6 @@ python3 -m http.server 8000
 
 ## SEO
 После любых правок страниц или товаров запустите `python3 tools/seo.py` — он обновит canonical, Open Graph, разметку Schema.org, товары каталога в HTML, `sitemap.xml` и `robots.txt`.
+
+## Админка
+Сайт редактируется через https://distrclean.ru/admin/ — подробности в ADMIN.md. После начала работы через админку не запускайте `tools/gen_catalog.py` и `tools/gen_legal.py` (они пересобирают страницы и сотрут правки).

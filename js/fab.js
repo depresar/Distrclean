@@ -1,10 +1,6 @@
 /* Дистрклин — плавающая кнопка «Подобрать решение» и контакты.
    ⚙️ Все контакты сайта меняются здесь, в одном месте: */
-window.CONTACTS = {
-  phone: '+79251733345',                    // телефон для звонка
-  telegram: 'https://t.me/+79251733345',    // Telegram (сейчас — чат по номеру телефона)
-  max: 'https://max.ru/join/6GpnnR9eTiUBH7mHo5LJrflM82vClnwvkssFDJnFTH0' // MAX
-};
+window.CONTACTS = window.CONTACTS || {}; // данные — в js/data/contacts.js
 (function () {
   'use strict';
   var C = window.CONTACTS;
@@ -14,6 +10,7 @@ window.CONTACTS = {
     if (C.max) { a.href = C.max; a.target = '_blank'; a.rel = 'noopener'; }
     else if (a.dataset.contact === 'max') { a.parentElement.hidden = true; }
   });
+  if (C.avito) document.querySelectorAll('.avito__card, [data-contact="avito"]').forEach(function (a) { a.href = C.avito; });
   document.querySelectorAll('[data-contact="phone"]').forEach(function (a) { a.href = 'tel:' + C.phone; });
 
   var fab = document.querySelector('.fab');

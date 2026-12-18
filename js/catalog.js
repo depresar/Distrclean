@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var P = window.PRODUCTS || [];
+  var P = (window.PRODUCTS || []).filter(function (p) { return !p.hidden; }); // hidden — скрыт в админке
   var CATS = window.CATEGORIES || [];
   var root = document.getElementById('catalog-root');
   var chipsEl = document.querySelector('.cat-filter');

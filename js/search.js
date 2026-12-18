@@ -37,7 +37,7 @@
 
   // Товары из каталога (js/products.js)
   var CATN = {}; (window.CATEGORIES || []).forEach(function (c) { CATN[c.id] = c.name; });
-  (window.PRODUCTS || []).forEach(function (p) {
+  (window.PRODUCTS || []).filter(function (p) { return !p.hidden; }).forEach(function (p) {
     INDEX.push({ type: 'Товар', title: p.name, url: cat + '#p-' + p.id, keys: (p.keys || '') + ' ' + p.desc + ' ' + (CATN[p.cat] || ''), img: p.img });
   });
 

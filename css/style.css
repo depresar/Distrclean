@@ -912,3 +912,7 @@ html.modal-open { overflow: hidden; }
 .footer__dev svg { width: 14px; height: 14px; transition: transform .25s var(--ease); }
 .footer__dev a:hover, .footer__dev a:hover b { color: #fff; }
 .footer__dev a:hover svg { transform: translate(2px, -2px); }
+
+/* пустые ИНН/ОГРН не показываем (заполняются в админке) */
+.legal__req p:has(.legal__val:empty) { display: none; }
+.legal__req p { margin: 0 !important; }

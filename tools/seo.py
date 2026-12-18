@@ -42,10 +42,10 @@ ORG = {
 
 
 def load_products():
-    s = open('js/products.js', encoding='utf-8').read()
+    s = open('js/data/products.js', encoding='utf-8').read()
     cats = json.loads(re.search(r'window\.CATEGORIES = (\[.*?\]);', s, re.S).group(1))
     i = s.index('window.PRODUCTS = ') + len('window.PRODUCTS = ')
-    prods = json.loads(s[i:s.rindex(';')])
+    prods = [p for p in json.loads(s[i:s.rindex(';')]) if not p.get('hidden')]
     return cats, prods
 
 
@@ -148,5 +148,5 @@ for fn, m in PAGES.items():
     sm.append(f'  <url><loc>{SITE}{m["path"]}</loc><lastmod>{TODAY}</lastmod><changefreq>{m["freq"]}</changefreq><priority>{m["priority"]}</priority></url>')
 sm.append('</urlset>')
 open('sitemap.xml', 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
-open('robots.txt', 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\nDisallow: /_source/\nDisallow: /tools/\n\nSitemap: {SITE}/sitemap.xml\n')
+open('robots.txt', 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\nDisallow: /_source/\nDisallow: /tools/\nDisallow: /admin/\n\nSitemap: {SITE}/sitemap.xml\n')
 print('ok sitemap.xml robots.txt')

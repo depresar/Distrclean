@@ -14,7 +14,8 @@ DATE = '1 декабря 2026 г.'
 req = f'''<div class="legal__req">
   <p><b>{CO['name']}</b> ({CO['short']})</p>
   <p>Адрес: {CO['addr']}</p>
-  {f"<p>ИНН: {CO['inn']}</p>" if CO['inn'] else ''}{f"<p>ОГРН: {CO['ogrn']}</p>" if CO['ogrn'] else ''}
+  <p>ИНН: <span class="legal__val" data-e="req-inn">{CO['inn']}</span></p>
+  <p>ОГРН: <span class="legal__val" data-e="req-ogrn">{CO['ogrn']}</span></p>
   <p>Электронная почта: <a href="mailto:{CO['email']}">{CO['email']}</a></p>
   <p>Телефон: <a href="tel:+79251733345">{CO['phone']}</a></p>
 </div>'''
@@ -137,7 +138,9 @@ for fn, title, body in [('privacy.html', 'Политика обработки п
     </article>
   </div>
 </main>
-''' + fix(foot) + fix(fab) + '''<script src="js/products.js"></script>
+''' + fix(foot) + fix(fab) + '''<script src="js/data/products.js"></script>
+<script src="js/data/contacts.js"></script>
+<script src="js/edit-bridge.js"></script>
 <script src="js/search.js"></script>
 <script src="js/fab.js"></script>
 <script>
