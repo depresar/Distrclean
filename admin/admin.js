@@ -1104,6 +1104,9 @@ function renderSettings() {
       <div class="row">${fld('Телефон', 'phone', C.phone || '', 'text', 'placeholder="+79251733345"')}${fld('Почта', 'email', C.email || '')}</div>
       <div class="row">${fld('Telegram (ссылка)', 'telegram', C.telegram || '')}${fld('MAX (ссылка на канал или чат)', 'max', C.max || '')}</div>
       ${fld('Авито (ссылка на профиль)', 'avito', C.avito || '')}</div>
+    <div class="group" data-obj="season"><h3>Оформление</h3>
+      <label class="check"><input type="checkbox" id="set-snow" ${C.snow !== false ? 'checked' : ''}> Снег на сайте (падающие снежинки на всех страницах)</label>
+      <p class="hint">После праздников снимите галочку и нажмите «Опубликовать».</p></div>
     <div class="group"><h3>Видео и фото</h3>
       <p class="hint">Видео на обложке — кликните на обложку на вкладке «Страница» или нажмите кнопку.</p>
       <div class="media-row"><button class="btn btn--ghost" id="set-hero">Видео на обложке</button><button class="btn btn--ghost" data-blk="certs">Сертификаты</button><button class="btn btn--ghost" data-blk="partners">Логотипы партнёров</button><button class="btn btn--ghost" data-blk="downloads">PDF-каталоги</button><button class="btn btn--ghost" data-blk="stats">Цифры на обложке</button><button class="btn btn--ghost" data-blk="tags">Метки на обложке</button></div></div>
@@ -1114,6 +1117,7 @@ function renderSettings() {
       <p class="hint">ИНН, ОГРН, адрес и название в документах правятся прямо на странице: вкладка «Страница» → выберите «Политика обработки ПД» или «Согласие» и кликните на текст. Пустые ИНН/ОГРН на сайте не показываются.</p></div>`;
   const cBox = $('[data-obj="contacts"]');
   $$('[data-k]', cBox).forEach((el) => el.addEventListener('input', () => { C[el.dataset.k] = el.value.trim(); updateDirty(); }));
+  $('#set-snow').addEventListener('change', (e) => { C.snow = e.target.checked; updateDirty(); });
   $$('[data-obj="seo"] [data-k]').forEach((el) => el.addEventListener('input', () => { const [p, f] = el.dataset.k.split('|'); draft.seo[p][f] = el.value; updateDirty(); }));
   $('#set-hero').onclick = () => { if (curPage !== 'index.html') { curPage = 'index.html'; $('#page-select').value = curPage; loadFrame(); setTimeout(openHeroVideo, 1500); } else openHeroVideo(); };
   $$('[data-blk]').forEach((b) => (b.onclick = () => openBlock(b.dataset.blk)));

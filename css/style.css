@@ -929,3 +929,7 @@ html.modal-open { overflow: hidden; }
 .pgal__thumb img { width: 100%; height: 100%; object-fit: contain; }
 .pgal__thumb.is-active, .pgal__thumb:hover { border-color: var(--orange); }
 @media (max-width: 760px) { .pgal__main img { max-height: 34vh; } .pgal__thumb { width: 52px; height: 52px; } }
+
+/* Снег: поверх контента, но под шапкой, окнами и кнопками; клики проходят насквозь */
+.snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 45; }
+@media print { .snow { display: none; } }
