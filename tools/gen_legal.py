@@ -144,6 +144,7 @@ for fn, title, body in [('privacy.html', 'Политика обработки п
 <script src="js/search.js"></script>
 <script src="js/fab.js"></script>
 <script src="js/snow.js"></script>
+<script src="js/metrika.js"></script>
 <script>
 var b=document.querySelector('.burger'),m=document.getElementById('mobile-menu');
 b.addEventListener('click',function(){var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',String(o));});

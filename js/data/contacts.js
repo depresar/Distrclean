@@ -1,5 +1,6 @@
 /* Данные сайта. Этот файл правится через админку (/admin/) — вручную меняйте аккуратно, формат JSON. */
 window.CONTACTS = {
+ "metrika": "",
  "snow": true,
  "avito": "https://www.avito.ru/user/e048aa2d0577b50fb5d4d133839688dd/profile?src=sharing",
  "email": "swat@distrclean.ru",

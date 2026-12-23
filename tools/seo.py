@@ -6,6 +6,12 @@ import json, re, html, datetime
 SITE = 'https://distrclean.ru'
 OG_IMG = SITE + '/assets/img/og-image.jpg'
 TODAY = datetime.date.today().isoformat()
+# Коды подтверждения прав (Яндекс Вебмастер, Google Search Console) — впишите, когда выдадут
+VERIFY = {'yandex-verification': '', 'google-site-verification': ''}
+
+def load_contacts():
+    s = open('js/data/contacts.js', encoding='utf-8').read()
+    return json.loads(s[s.index('window.CONTACTS = ') + 18:s.rindex(';')])
 
 PAGES = {
     'index.html':   {'path': '/',             'priority': '1.0', 'freq': 'weekly'},
@@ -23,8 +29,8 @@ ORG = {
     'logo': SITE + '/assets/img/logo.svg',
     'image': OG_IMG,
     'description': 'Профессиональная химия, системы дозирования и сервис для ЛПУ, HoReCa, пищевых производств, прачечных и химчисток. Снижаем расходы на химию до 30%.',
-    'telephone': '+7-925-173-33-45',
-    'email': 'swat@distrclean.ru',
+    'telephone': '',
+    'email': '',
     'address': {
         '@type': 'PostalAddress',
         'streetAddress': 'ул. Владимирская, д. 10А, ком. 1',
@@ -34,11 +40,17 @@ ORG = {
         'addressCountry': 'RU',
     },
     'areaServed': 'RU',
-    'sameAs': [
-        'https://max.ru/join/6GpnnR9eTiUBH7mHo5LJrflM82vClnwvkssFDJnFTH0',
-        'https://www.avito.ru/user/f9d44f9edf155ddd998509a9dd69e74c/profile',
-    ],
+    'sameAs': [],
 }
+_C = load_contacts()
+_d = re.sub(r'\D', '', _C.get('phone', ''))
+ORG['telephone'] = f'+{_d[0]}-{_d[1:4]}-{_d[4:7]}-{_d[7:9]}-{_d[9:]}' if len(_d) == 11 else _C.get('phone', '')
+ORG['email'] = _C.get('email', '')
+ORG['sameAs'] = [u for u in (_C.get('max'), _C.get('avito'), _C.get('telegram')) if u]
+ORG['contactPoint'] = {'@type': 'ContactPoint', 'telephone': ORG['telephone'], 'email': ORG['email'], 'contactType': 'sales', 'areaServed': 'RU', 'availableLanguage': 'ru'}
+WEBSITE = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Дистрклин', 'url': SITE + '/', 'inLanguage': 'ru-RU',
+           'potentialAction': {'@type': 'SearchAction', 'target': SITE + '/catalog.html?q={search_term_string}', 'query-input': 'required name=search_term_string'}}
+CRUMB_NAMES = {'catalog.html': 'Каталог продукции', 'privacy.html': 'Политика обработки персональных данных', 'consent.html': 'Согласие на обработку персональных данных'}
 
 
 def load_products():
@@ -108,7 +120,11 @@ def seo_block(fn, title, desc):
         '<!-- SEO -->',
         f'<link rel="canonical" href="{url}">',
         '<meta name="robots" content="index, follow">',
+        '<meta name="googlebot" content="index, follow, max-image-preview:large">',
+        '<link rel="icon" href="favicon.ico" sizes="any">',
+        '<link rel="icon" type="image/png" sizes="120x120" href="assets/img/favicon-120.png">',
         '<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">',
+        '<link rel="sitemap" type="application/xml" href="sitemap.xml">',
         '<meta property="og:type" content="website">',
         '<meta property="og:locale" content="ru_RU">',
         '<meta property="og:site_name" content="Дистрклин">',
@@ -118,10 +134,20 @@ def seo_block(fn, title, desc):
         f'<meta property="og:image" content="{OG_IMG}">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="Дистрклин — профессиональная химия и системы дозирования">',
         '<meta name="twitter:card" content="summary_large_image">',
-    ]
+        f'<meta name="twitter:title" content="{t}">',
+        f'<meta name="twitter:description" content="{d}">',
+        f'<meta name="twitter:image" content="{OG_IMG}">',
+    ] + [f'<meta name="{k}" content="{esc(v)}">' for k, v in VERIFY.items() if v]
     if fn == 'index.html':
         lines.append('<script type="application/ld+json">' + json.dumps(ORG, ensure_ascii=False) + '</script>')
+        lines.append('<script type="application/ld+json">' + json.dumps(WEBSITE, ensure_ascii=False) + '</script>')
+    if fn in CRUMB_NAMES:
+        bc = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Главная', 'item': SITE + '/'},
+            {'@type': 'ListItem', 'position': 2, 'name': CRUMB_NAMES[fn], 'item': url}]}
+        lines.append('<script type="application/ld+json">' + json.dumps(bc, ensure_ascii=False) + '</script>')
     if fn == 'catalog.html':
         cats, prods = load_products()
         lines.append('<script type="application/ld+json">' + json.dumps(catalog_ld(cats, prods), ensure_ascii=False) + '</script>')
@@ -148,5 +174,10 @@ for fn, m in PAGES.items():
     sm.append(f'  <url><loc>{SITE}{m["path"]}</loc><lastmod>{TODAY}</lastmod><changefreq>{m["freq"]}</changefreq><priority>{m["priority"]}</priority></url>')
 sm.append('</urlset>')
 open('sitemap.xml', 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
-open('robots.txt', 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\nDisallow: /_source/\nDisallow: /tools/\nDisallow: /admin/\n\nSitemap: {SITE}/sitemap.xml\n')
+open('robots.txt', 'w', encoding='utf-8').write(
+    'User-agent: *\nAllow: /\nDisallow: /_source/\nDisallow: /tools/\nDisallow: /admin/\nDisallow: /*?edit=1\n\n'
+    '# Яндекс: не считать дублями страницы с рекламными метками и служебными параметрами\n'
+    'User-agent: Yandex\nAllow: /\nDisallow: /_source/\nDisallow: /tools/\nDisallow: /admin/\nDisallow: /*?edit=1\n'
+    'Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&ysclid&from&t /\n\n'
+    f'Sitemap: {SITE}/sitemap.xml\n')
 print('ok sitemap.xml robots.txt')

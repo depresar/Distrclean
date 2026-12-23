@@ -1104,6 +1104,9 @@ function renderSettings() {
       <div class="row">${fld('Телефон', 'phone', C.phone || '', 'text', 'placeholder="+79251733345"')}${fld('Почта', 'email', C.email || '')}</div>
       <div class="row">${fld('Telegram (ссылка)', 'telegram', C.telegram || '')}${fld('MAX (ссылка на канал или чат)', 'max', C.max || '')}</div>
       ${fld('Авито (ссылка на профиль)', 'avito', C.avito || '')}</div>
+    <div class="group" data-obj="metrika"><h3>Яндекс Метрика</h3>
+      ${fld('Номер счётчика (только цифры, из metrika.yandex.ru)', 'metrika', C.metrika || '', 'text', 'inputmode="numeric" id="set-metrika" placeholder="например, 12345678"')}
+      <p class="hint">Счётчик и цели (заявка, звонок, мессенджеры, Авито, PDF, просмотр товара) подключатся сами на всех страницах. Пусто — Метрика выключена.</p></div>
     <div class="group" data-obj="season"><h3>Оформление</h3>
       <label class="check"><input type="checkbox" id="set-snow" ${C.snow !== false ? 'checked' : ''}> Снег на сайте (падающие снежинки на всех страницах)</label>
       <p class="hint">После праздников снимите галочку и нажмите «Опубликовать».</p></div>
@@ -1117,6 +1120,7 @@ function renderSettings() {
       <p class="hint">ИНН, ОГРН, адрес и название в документах правятся прямо на странице: вкладка «Страница» → выберите «Политика обработки ПД» или «Согласие» и кликните на текст. Пустые ИНН/ОГРН на сайте не показываются.</p></div>`;
   const cBox = $('[data-obj="contacts"]');
   $$('[data-k]', cBox).forEach((el) => el.addEventListener('input', () => { C[el.dataset.k] = el.value.trim(); updateDirty(); }));
+  $('#set-metrika').addEventListener('input', (e) => { C.metrika = e.target.value.replace(/\D/g, ''); updateDirty(); });
   $('#set-snow').addEventListener('change', (e) => { C.snow = e.target.checked; updateDirty(); });
   $$('[data-obj="seo"] [data-k]').forEach((el) => el.addEventListener('input', () => { const [p, f] = el.dataset.k.split('|'); draft.seo[p][f] = el.value; updateDirty(); }));
   $('#set-hero').onclick = () => { if (curPage !== 'index.html') { curPage = 'index.html'; $('#page-select').value = curPage; loadFrame(); setTimeout(openHeroVideo, 1500); } else openHeroVideo(); };

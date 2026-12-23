@@ -933,3 +933,12 @@ html.modal-open { overflow: hidden; }
 /* Снег: поверх контента, но под шапкой, окнами и кнопками; клики проходят насквозь */
 .snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 45; }
 @media print { .snow { display: none; } }
+
+/* Страница 404 */
+.nf__box { text-align: center; }
+.legal .nf__code { font-size: clamp(72px, 12vw, 120px); font-weight: 700; line-height: 1; color: var(--orange); margin-bottom: 8px !important; }
+.nf__box h1 { margin-bottom: 14px; }
+.nf__box > p:not(.nf__code) { color: var(--muted); max-width: 520px; margin: 0 auto !important; }
+.nf__nav { justify-content: center; border-top: 0; margin-top: 24px; }
+.legal .nf__nav .btn { text-decoration: none; }
+.legal .nf__nav .btn--primary { color: #fff; }
